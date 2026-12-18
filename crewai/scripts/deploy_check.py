@@ -19,7 +19,11 @@ Environment:
   UAGENTS8_E2E_API_TOKEN   required - Bearer token (Cabinet API Key or PAT) for the e2e sandbox account.
   UAGENTS8_API_URL         optional - default https://api.uagents8.com
   DEPLOY_CHECK_SIZE        optional - default "S" (matches uagents8.json's recommended_size)
-  DEPLOY_CHECK_TIMEOUT_S   optional - default 300 (seconds to wait for Running)
+  DEPLOY_CHECK_TIMEOUT_S   optional - default 900 (seconds to wait for Running; the first build after a
+                           quiet period waits a few minutes for capacity before it starts)
+  DEPLOY_CHECK_GIT_URL     optional - deploy from this public repository instead of a Code Archive,
+  DEPLOY_CHECK_GIT_BRANCH  from this branch (default "main")
+  DEPLOY_CHECK_ROOT_DIR    and this folder: what a customer gets from "Start with a template"
 """
 import json
 import os
@@ -41,8 +45,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 API_URL = (os.environ.get("UAGENTS8_API_URL") or "https://api.uagents8.com").rstrip("/")
 TOKEN = os.environ.get("UAGENTS8_E2E_API_TOKEN")
 SIZE = os.environ.get("DEPLOY_CHECK_SIZE", "S")
-TIMEOUT_S = int(os.environ.get("DEPLOY_CHECK_TIMEOUT_S", "300"))
+TIMEOUT_S = int(os.environ.get("DEPLOY_CHECK_TIMEOUT_S", "900"))
 POLL_EVERY_S = 5
+GIT_URL = os.environ.get("DEPLOY_CHECK_GIT_URL")
+GIT_BRANCH = os.environ.get("DEPLOY_CHECK_GIT_BRANCH") or "main"
+ROOT_DIR = os.environ.get("DEPLOY_CHECK_ROOT_DIR")
 # Mirrors backend/app/tasks/deployment.py's own DEPLOY_FAILURE_PHASES (confirmed live
 # 2026-11-24: this used to list only 3 of the 7 real terminal phases, so a failed_inspection
 # - the AI code-inspector rejecting the build before Kaniko ever runs - wasn't recognized as
@@ -88,15 +95,22 @@ def _upload_archive(archive_bytes: bytes) -> str:
     return response["source_archive_key"]
 
 
-def _create_app(source_archive_key: str) -> dict:
+def _source() -> dict:
+    if GIT_URL:
+        print(f"Deploying from {GIT_URL}, branch {GIT_BRANCH}, folder {ROOT_DIR or '/'}...")
+        return {"github_url": GIT_URL, "target_branch": GIT_BRANCH, "root_directory": ROOT_DIR}
+    print("Building and uploading the Code Archive...")
+    return {"source_type": "archive", "source_archive_key": _upload_archive(_build_archive())}
+
+
+def _create_app(source: dict) -> dict:
     # Short on purpose: the platform's own MAX_APP_NAME_LENGTH is 30 chars (the real
     # Kubernetes-namespace budget, confirmed live 2026-11-24 - this name used to be a
     # ~38-char "template-<framework>-deploy-check-<hex>" and got a 422 for it).
     name = f"tpl-crew-chk-{uuid.uuid4().hex[:8]}"
     payload = {
         "name": name,
-        "source_type": "archive",
-        "source_archive_key": source_archive_key,
+        **source,
         "resource_size": SIZE,
         "app_type": "continuous",
         "environment": "sandbox",
@@ -119,7 +133,8 @@ def _wait_for_running(app_id: str) -> dict:
             raise RuntimeError(f"Deploy failed: status={status!r} deploy_phase={app.get('deploy_phase')!r} "
                                 f"error={app.get('error_message')!r}")
         time.sleep(POLL_EVERY_S)
-    raise RuntimeError(f"Timed out after {TIMEOUT_S}s waiting for Running (last seen: {app})")
+    raise RuntimeError(f"Timed out after {TIMEOUT_S}s waiting for Running "
+                       f"(last seen: status={app.get('status')!r} deploy_phase={app.get('deploy_phase')!r})")
 
 
 def _call_ask(agent_url: str) -> None:
@@ -144,18 +159,17 @@ def main() -> int:
 
     app_id = None
     try:
-        print("Building and uploading the Code Archive...")
-        source_archive_key = _upload_archive(_build_archive())
+        source = _source()
 
         print("Creating the agent...")
-        app = _create_app(source_archive_key)
+        app = _create_app(source)
         app_id = app["id"]
         print(f"Agent {app_id} created, waiting for Running (up to {TIMEOUT_S}s)...")
 
         app = _wait_for_running(app_id)
         agent_url = app.get("url")
         if not agent_url:
-            raise RuntimeError(f"Agent is Running but has no url: {app}")
+            raise RuntimeError("Agent is Running but has no url")
 
         print(f"Running at {agent_url} - calling POST /ask...")
         _call_ask(agent_url)
