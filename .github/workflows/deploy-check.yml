@@ -1,8 +1,9 @@
 name: Platform deploy check
 
 # Weekly quality gate, one job per template: deploys that template folder to the uAgents8
-# platform's own e2e sandbox from a Code Archive, calls its sample endpoint, then deletes the
-# agent - see <template>/scripts/deploy_check.py for the two secrets this needs.
+# platform's own e2e sandbox from this repository with its root directory, as the dashboard's
+# "Start with a template" does, calls its sample endpoint, then deletes the agent.
+# See <template>/scripts/deploy_check.py for the two secrets this needs.
 
 on:
   schedule:
@@ -15,8 +16,10 @@ permissions:
 jobs:
   deploy-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: 1 # the platform accepts 3 new deploys a minute per account
       matrix:
         template: [langgraph, crewai, openai-agents, cometapi]
     steps:
@@ -28,4 +31,7 @@ jobs:
         env:
           UAGENTS8_E2E_API_TOKEN: ${{ secrets.UAGENTS8_E2E_API_TOKEN }}
           UAGENTS8_API_URL: ${{ secrets.UAGENTS8_API_URL }}
+          DEPLOY_CHECK_GIT_URL: https://github.com/${{ github.repository }}
+          DEPLOY_CHECK_GIT_BRANCH: ${{ github.ref_name }}
+          DEPLOY_CHECK_ROOT_DIR: ${{ matrix.template }}
         run: python ${{ matrix.template }}/scripts/deploy_check.py
