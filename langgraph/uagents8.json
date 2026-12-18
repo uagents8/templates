@@ -1,0 +1,53 @@
+{
+  "$comment": "This manifest is the single source of truth for uAgents8's template catalog and the Configure step's env-var form. Keep this file and the platform's catalog in sync by hand - there is no shared-schema generation step yet.",
+  "slug": "langgraph",
+  "name": "LangGraph starter",
+  "framework": "LangGraph",
+  "description": "A chat agent that decides how to answer each message: arithmetic goes to its built-in calculator tool, everything else to a language model.",
+  "api_key_requirement": "optional",
+  "api_key_note": "Works without a key: ask it \"what is 2+3*4?\" and the calculator answers. Add an OpenAI or Anthropic API key for model answers.",
+  "language": "python",
+  "entrypoint": "main.py",
+  "recommended_size": "T",
+  "measured_peak_memory_mb": 140,
+  "measured_on": "2026-12-15",
+  "providers": ["openai", "anthropic"],
+  "env_vars": [
+    {
+      "key": "LLM_PROVIDER",
+      "label": "LLM provider",
+      "required": false,
+      "secret": false,
+      "default": "openai",
+      "help_text": "\"openai\" or \"anthropic\". Defaults to openai if unset."
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "label": "OpenAI API key",
+      "required": false,
+      "secret": true,
+      "provider": "openai",
+      "help_text": "Needed only when LLM_PROVIDER is \"openai\" (or by default). The template still starts and answers without it."
+    },
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "label": "Anthropic API key",
+      "required": false,
+      "secret": true,
+      "provider": "anthropic",
+      "help_text": "Needed only when LLM_PROVIDER is \"anthropic\". The template still starts and answers without it."
+    },
+    {
+      "key": "MODEL_NAME",
+      "label": "Model name",
+      "required": false,
+      "secret": false,
+      "help_text": "Optional override, e.g. gpt-6-luna (OpenAI, default) or claude-haiku-5-5 (Anthropic, default)."
+    }
+  ],
+  "sample_request": {
+    "method": "POST",
+    "path": "/chat",
+    "body": { "message": "what is 2+3*4?" }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$comment": "This manifest is the single source of truth for uAgents8's template catalog and the Configure step's env-var form. Keep this file and the platform's catalog in sync by hand - there is no shared-schema generation step yet.",
+  "slug": "crewai",
+  "name": "CrewAI starter",
+  "framework": "CrewAI",
+  "description": "A two-agent team that answers your question: a researcher lists the key points, then a writer turns them into a short answer.",
+  "api_key_requirement": "required",
+  "api_key_note": "Needs an OpenAI or Anthropic API key for real answers. Without one it still deploys and replies, but only with steps for adding the key.",
+  "language": "python",
+  "entrypoint": "main.py",
+  "recommended_size": "S",
+  "measured_peak_memory_mb": 260,
+  "measured_on": "2026-11-01",
+  "providers": ["openai", "anthropic"],
+  "env_vars": [
+    {
+      "key": "LLM_PROVIDER",
+      "label": "LLM provider",
+      "required": false,
+      "secret": false,
+      "default": "openai",
+      "help_text": "\"openai\" or \"anthropic\". Defaults to openai if unset."
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "label": "OpenAI API key",
+      "required": false,
+      "secret": true,
+      "provider": "openai",
+      "help_text": "Needed only when LLM_PROVIDER is \"openai\" (or by default). The template still starts and answers without it."
+    },
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "label": "Anthropic API key",
+      "required": false,
+      "secret": true,
+      "provider": "anthropic",
+      "help_text": "Needed only when LLM_PROVIDER is \"anthropic\". The template still starts and answers without it."
+    },
+    {
+      "key": "MODEL_NAME",
+      "label": "Model name",
+      "required": false,
+      "secret": false,
+      "help_text": "Optional override, e.g. gpt-6-luna (OpenAI, default) or claude-haiku-5-5 (Anthropic, default)."
+    }
+  ],
+  "sample_request": {
+    "method": "POST",
+    "path": "/ask",
+    "body": { "question": "Why use a crew?" }
+  }
+}

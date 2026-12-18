@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /langgraph
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /crewai
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /openai-agents
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /cometapi
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

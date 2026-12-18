@@ -1,0 +1,37 @@
+{
+  "$comment": "This manifest is the single source of truth for uAgents8's template catalog and the Configure step's env-var form. Keep this file and the platform's catalog in sync by hand - there is no shared-schema generation step yet.",
+  "slug": "openai-agents",
+  "name": "OpenAI Agents SDK starter",
+  "framework": "OpenAI Agents SDK",
+  "description": "An assistant that answers questions and uses a word-count tool when you ask how long a piece of text is.",
+  "api_key_requirement": "optional",
+  "api_key_note": "Works without a key: its word-count tool answers for real. Add an OpenAI API key for full model answers.",
+  "language": "python",
+  "entrypoint": "main.py",
+  "recommended_size": "T",
+  "measured_peak_memory_mb": 100,
+  "measured_on": "2026-10-31",
+  "providers": ["openai"],
+  "env_vars": [
+    {
+      "key": "OPENAI_API_KEY",
+      "label": "OpenAI API key",
+      "required": false,
+      "secret": true,
+      "provider": "openai",
+      "help_text": "The template still starts and answers without it - its one tool still runs for real, just without a model wrapping the result."
+    },
+    {
+      "key": "MODEL_NAME",
+      "label": "Model name",
+      "required": false,
+      "secret": false,
+      "help_text": "Optional override, e.g. gpt-6-luna (the default)."
+    }
+  ],
+  "sample_request": {
+    "method": "POST",
+    "path": "/ask",
+    "body": { "question": "how long is this sentence" }
+  }
+}
