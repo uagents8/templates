@@ -4,7 +4,7 @@ connect until a real request); tests/test_mind_fallback.py covers when Mind is u
 
 import main
 
-MIND_URL = "http://workspace-gateway.uagents-mcp-abc.svc.cluster.local:8080"
+MIND_URL = "http://mind.example.internal:8080"
 
 
 def test_the_mind_client_points_at_minds_openai_path(monkeypatch):

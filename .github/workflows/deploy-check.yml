@@ -1,7 +1,7 @@
 name: Platform deploy check
 
 # Weekly quality gate, one job per template: deploys that template folder to the uAgents8
-# platform's own e2e sandbox from this repository with its root directory, as the dashboard's
+# platform with a test account, from this repository with its root directory, as the dashboard's
 # "Start with a template" does, calls its sample endpoint, then deletes the agent.
 # See <template>/scripts/deploy_check.py for the two secrets this needs.
 

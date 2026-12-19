@@ -120,11 +120,10 @@ def _build_llm(mind_url: str | None = None) -> BaseLLM:
             return StubLLM(NO_KEY_MESSAGE)
         model_name = os.environ.get("MODEL_NAME", DEFAULT_ANTHROPIC_MODEL)
         if mind_url:
-            # The gateway normalizes every provider's response to the OpenAI ``choices`` shape
-            # (agentgateway v1.8's "Completions" route type).  The ``anthropic/`` prefix tells
-            # litellm to expect Anthropic-format responses, which breaks.  ``openai/`` forces
-            # the OpenAI protocol, matching the gateway's actual response.  The model name in
-            # the request body is ignored anyway (pinned in the backend spec) (#3666).
+            # Mind answers in the OpenAI ``choices`` format for every provider. The ``anthropic/``
+            # prefix tells litellm to expect Anthropic's own format, which fails here;
+            # ``openai/`` matches what Mind sends. Mind uses the model connected there, whatever
+            # model name the request carries.
             return LLM(
                 model=f"openai/{model_name}",
                 base_url=f"{mind_url}/providers/anthropic",
