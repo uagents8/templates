@@ -10,9 +10,9 @@ crewai raises for each answer Mind can give: no such address, no answer to the c
 "route not found", "no backends available", a provider's own JSON error. Only the network is
 fake.
 
-The gateway (agentgateway) normalizes every provider's response to the OpenAI ``choices`` shape,
+Mind converts every provider's response to the OpenAI ``choices`` shape,
 so the Anthropic gateway path uses the ``openai/`` litellm prefix and ``openai.OpenAI`` as the
-SDK, while the direct-key path keeps ``anthropic/`` and ``anthropic.Anthropic`` (#3666).
+SDK, while the direct-key path keeps ``anthropic/`` and ``anthropic.Anthropic``.
 """
 
 import anthropic

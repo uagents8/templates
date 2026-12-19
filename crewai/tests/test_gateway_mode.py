@@ -3,13 +3,13 @@
 call; crewai's LLM only talks to the network when actually invoked). tests/test_mind_fallback.py
 covers when Mind is used.
 
-The gateway normalises every provider's response to the OpenAI ``choices`` shape (#3666), so the
+Mind converts every provider's response to the OpenAI ``choices`` shape, so the
 Anthropic gateway path uses an unprefixed model name (litellm's OpenAI protocol) instead of the
 ``anthropic/`` prefix.  The direct-key path still uses the native ``anthropic/`` prefix."""
 
 from main import StubLLM, _build_llm, _mode_for
 
-GATEWAY_BASE_URL = "http://workspace-gateway.uagents-mcp-abc.svc.cluster.local:8080"
+GATEWAY_BASE_URL = "http://mind.example.internal:8080"
 
 
 def test_openai_through_mind_points_the_llm_at_mind(monkeypatch):

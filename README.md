@@ -39,4 +39,4 @@ built from; their owner presses **Redeploy** to build the latest version.
 
 CI checks every folder on every push and once a week (`.github/workflows/ci.yml`): lint, smoke
 tests, and a call to the running server. A separate weekly job (`.github/workflows/deploy-check.yml`)
-deploys each template to the platform's own e2e sandbox and deletes it again.
+deploys each template to the platform with a test account and deletes it again.
